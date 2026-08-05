@@ -1,0 +1,7 @@
+$ cat /Users/markeeaclao/Claude/index.html | pbcopy && pbpaste | wc -c | xargs echo "clipboard bytes:"; echo "--- first line ---"; pbpaste | head -1; echo "--- last line ---"; pbpaste | tail -1
+
+clipboard bytes: 52056
+--- first line ---
+<!DOCTYPE html>
+--- last line ---
+</html>
