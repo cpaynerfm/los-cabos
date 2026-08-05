@@ -1,7 +1,1046 @@
-$ cat /Users/markeeaclao/Claude/index.html | pbcopy && pbpaste | wc -c | xargs echo "clipboard bytes:"; echo "--- first line ---"; pbpaste | head -1; echo "--- last line ---"; pbpaste | tail -1
-
-clipboard bytes: 52056
---- first line ---
 <!DOCTYPE html>
---- last line ---
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los Cabos Team Contest — Qualification Tracker</title>
+<style>
+:root{
+  --blue:#1E90FF;
+  --blue-dim:#1565c0;
+  --blue-glow:rgba(30,144,255,.35);
+  --gold:#F5C542;
+  --gold-deep:#C99A2E;
+  --gold-glow:rgba(245,197,66,.30);
+  --bg:#04060c;
+  --bg-2:#080c16;
+  --panel:#0d1421;
+  --panel-2:#111a2b;
+  --line:rgba(255,255,255,.08);
+  --line-strong:rgba(255,255,255,.16);
+  --txt:#eef3fb;
+  --txt-dim:#93a3bb;
+  --txt-faint:#5f708a;
+  --ok:#2ecc71;
+  --warn:#f0932b;
+  --bad:#e05561;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 12% -10%, rgba(30,144,255,.16), transparent 60%),
+    radial-gradient(900px 500px at 92% 0%, rgba(245,197,66,.10), transparent 55%),
+    var(--bg);
+  color:var(--txt);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+.wrap{max-width:1560px;margin:0 auto;padding:20px 22px 80px}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;overflow:hidden;border-radius:20px;
+  border:1px solid var(--line);
+  background:linear-gradient(115deg,#000 0%,#061529 45%,#0a2f5c 78%,#0f4c8a 100%);
+  padding:26px 28px;margin-bottom:18px;
+}
+.hero:before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(600px 220px at 88% 110%, rgba(245,197,66,.22), transparent 60%),
+    radial-gradient(500px 200px at 6% -30%, rgba(30,144,255,.30), transparent 60%);
+  pointer-events:none;
+}
+.hero-inner{position:relative;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+.brandline{font:600 11px/1 -apple-system,Segoe UI,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+h1{
+  margin:0;font-size:clamp(28px,4.4vw,46px);line-height:1.02;font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(92deg,#fff 0%,var(--gold) 55%,var(--gold-deep) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+h1 small{display:block;font-size:.36em;font-weight:700;letter-spacing:.26em;color:#fff;
+  -webkit-text-fill-color:#fff;margin-top:10px;text-transform:uppercase;opacity:.86}
+.tag{margin-top:12px;font-size:13px;color:#cfe0f5}
+.tag b{color:var(--gold)}
+.countdown{
+  text-align:right;background:rgba(0,0,0,.42);border:1px solid var(--line-strong);
+  border-radius:var(--r);padding:14px 18px;min-width:190px;backdrop-filter:blur(6px)
+}
+.countdown .big{font-size:38px;font-weight:800;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
+.countdown .lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--txt-dim);margin-top:6px}
+.countdown .sub{font-size:11px;color:var(--txt-faint);margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+
+/* ---------- STATUS BAR ---------- */
+.statusbar{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:10px 14px;margin-bottom:16px;font-size:12.5px
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(46,204,113,.16);flex:none}
+.dot.load{background:var(--gold);box-shadow:0 0 0 4px var(--gold-glow);animation:pulse 1s infinite}
+.dot.err{background:var(--bad);box-shadow:0 0 0 4px rgba(224,85,97,.18)}
+@keyframes pulse{50%{opacity:.35}}
+.src{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--line);background:var(--bg-2);color:var(--txt-dim);font-size:11.5px}
+.src.on{border-color:rgba(30,144,255,.5);color:#bcd9ff;background:rgba(30,144,255,.10)}
+.src.off{opacity:.55}
+.src.fail{border-color:rgba(224,85,97,.5);color:#ffb9be;background:rgba(224,85,97,.10)}
+.spacer{flex:1}
+button{
+  font:inherit;font-size:12.5px;cursor:pointer;color:var(--txt);
+  background:var(--panel-2);border:1px solid var(--line-strong);border-radius:9px;padding:7px 13px;
+  transition:.15s
+}
+button:hover{border-color:var(--blue);background:rgba(30,144,255,.12)}
+button.gold{background:linear-gradient(180deg,var(--gold),var(--gold-deep));border-color:var(--gold-deep);color:#181203;font-weight:700}
+button.gold:hover{filter:brightness(1.08);background:linear-gradient(180deg,var(--gold),var(--gold-deep))}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:linear-gradient(160deg,var(--panel),var(--bg-2));border:1px solid var(--line);
+  border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue)}
+.kpi.g:before{background:var(--gold)}
+.kpi.k3:before{background:linear-gradient(180deg,var(--gold),var(--gold-deep))}
+.kpi .v{font-size:29px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .l{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--txt-dim);margin-top:5px}
+.kpi .n{font-size:11px;color:var(--txt-faint);margin-top:4px}
+
+/* ---------- CONTROLS ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+input[type=text],select{
+  font:inherit;font-size:13px;color:var(--txt);background:var(--panel);
+  border:1px solid var(--line-strong);border-radius:9px;padding:8px 11px;min-width:150px
+}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow)}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line-strong);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;padding:8px 13px;color:var(--txt-dim)}
+.seg button.sel{background:linear-gradient(180deg,rgba(30,144,255,.30),rgba(30,144,255,.14));color:#fff;font-weight:600}
+.seg button:hover{background:rgba(30,144,255,.14)}
+.hint{font-size:11.5px;color:var(--txt-faint)}
+
+/* ---------- CARDS ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.card{
+  background:linear-gradient(165deg,var(--panel) 0%,var(--bg-2) 100%);
+  border:1px solid var(--line);border-radius:var(--r);padding:16px 17px;position:relative;overflow:hidden;
+  transition:.18s
+}
+.card:hover{border-color:rgba(30,144,255,.45);transform:translateY(-2px)}
+.card.t3{border-color:rgba(245,197,66,.55);box-shadow:0 0 0 1px rgba(245,197,66,.16),0 8px 30px -12px var(--gold-glow)}
+.card.t2{border-color:rgba(245,197,66,.32)}
+.card.t1{border-color:rgba(30,144,255,.40)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:3px}
+.nm{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.tm{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-top:3px}
+.badge{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;white-space:nowrap;flex:none}
+.b3{background:linear-gradient(180deg,var(--gold),var(--gold-deep));color:#191203}
+.b2{background:rgba(245,197,66,.16);color:var(--gold);border:1px solid rgba(245,197,66,.45)}
+.b1{background:rgba(30,144,255,.18);color:#8cc4ff;border:1px solid rgba(30,144,255,.45)}
+.b0{background:rgba(255,255,255,.05);color:var(--txt-faint);border:1px solid var(--line)}
+.nights{font-size:11px;color:var(--gold);margin-top:8px;font-weight:600}
+.nights.none{color:var(--txt-faint);font-weight:400}
+
+.metric{margin-top:13px}
+.metric-h{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--txt-dim);margin-bottom:5px}
+.metric-h b{color:var(--txt);font-size:14px;font-variant-numeric:tabular-nums}
+.metric-h .goal{font-size:11px;color:var(--txt-faint)}
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.06);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar i.blue{background:linear-gradient(90deg,var(--blue-dim),var(--blue))}
+.bar i.gold{background:linear-gradient(90deg,var(--gold-deep),var(--gold))}
+.ticks{position:absolute;inset:0;pointer-events:none}
+.ticks u{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.28)}
+.need{font-size:11.5px;color:var(--txt-dim);margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+.need b{color:var(--gold)}
+.need.done{color:var(--ok)}
+.need.done b{color:var(--ok)}
+
+.months{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
+.mchip{flex:1;min-width:82px;background:rgba(255,255,255,.035);border:1px solid var(--line);
+  border-radius:9px;padding:7px 8px;text-align:center}
+.mchip.empty{opacity:.4}
+.mchip .mm{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt-faint)}
+.mchip .mv{font-size:12.5px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.mchip .mv span{color:var(--blue)}
+.mchip .mv em{font-style:normal;color:var(--gold)}
+.extra{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px;font-size:11px;color:var(--txt-faint)}
+.extra b{color:var(--txt-dim);font-variant-numeric:tabular-nums}
+.stale{font-size:11px;margin-top:9px;padding:7px 9px;border-radius:8px;line-height:1.45;
+  background:rgba(240,147,43,.10);color:#ffcf9a;border:1px solid rgba(240,147,43,.32)}
+.notice{display:flex;gap:11px;align-items:flex-start;background:rgba(240,147,43,.09);
+  border:1px solid rgba(240,147,43,.32);border-radius:var(--r);padding:12px 15px;margin-bottom:16px;font-size:12.5px;color:#ffd7ac}
+.notice b{color:var(--warn)}
+.notice button{margin-left:auto;flex:none}
+.pace{font-size:11px;margin-top:9px;padding:6px 9px;border-radius:8px;display:inline-block}
+.pace.up{background:rgba(46,204,113,.12);color:#8ce8b4;border:1px solid rgba(46,204,113,.3)}
+.pace.mid{background:rgba(240,147,43,.12);color:#ffc887;border:1px solid rgba(240,147,43,.3)}
+.pace.dn{background:rgba(224,85,97,.10);color:#ffb0b6;border:1px solid rgba(224,85,97,.28)}
+
+/* ---------- TABLE ---------- */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:13px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--txt-dim);
+  background:var(--bg-2);position:sticky;top:0;cursor:pointer;user-select:none}
+th:hover{color:var(--gold)}
+tbody tr:hover{background:rgba(30,144,255,.07)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.mini{display:inline-block;width:74px;height:6px;border-radius:99px;background:rgba(255,255,255,.08);
+  position:relative;overflow:hidden;vertical-align:middle;margin-left:8px}
+.mini i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+
+/* ---------- PANELS / MISC ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+.panel h3{margin:0 0 10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.cfg-row{display:flex;gap:10px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+.cfg-row label{font-size:12px;color:var(--txt-dim);min-width:112px}
+.cfg-row input{flex:1;min-width:280px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.empty-state{text-align:center;padding:56px 20px;color:var(--txt-faint)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--txt-faint);margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+footer{margin-top:26px;font-size:11.5px;color:var(--txt-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:14px}
+footer code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:11px}
+.hidden{display:none !important}
+@media (max-width:640px){
+  .hero-inner{flex-direction:column;align-items:flex-start}
+  .countdown{text-align:left;width:100%}
+  .grid{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .statusbar,.controls,.panel.cfg{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="brandline">Hyatt Ziva &middot; 5&#9733; All-Inclusive</div>
+        <h1>Los Cabos<small>Team Contest Tracker</small></h1>
+        <div class="tag">Qualify. Earn. Escape. &nbsp;&mdash;&nbsp; <b>July 1 &rarr; September 30, 2026</b> &middot; live from the DWB MASTER sheets</div>
+      </div>
+      <div class="countdown">
+        <div class="big" id="cd-days">&mdash;</div>
+        <div class="lbl">Days Remaining</div>
+        <div class="sub" id="cd-sub">&mdash;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span class="dot load" id="dot"></span>
+    <span id="status">Loading live data&hellip;</span>
+    <span class="src off" id="src-jul">JUL</span>
+    <span class="src off" id="src-aug">AUG</span>
+    <span class="src off" id="src-sep">SEP</span>
+    <span class="spacer"></span>
+    <span class="hint" id="updated"></span>
+    <button id="btn-refresh">&#8635; Refresh</button>
+    <button id="btn-cfg">&#9881; Sheets</button>
+    <button id="btn-viewer" class="gold">&#8681; Viewer copy</button>
+    <button id="btn-csv">&#8681; CSV</button>
+  </div>
+
+  <div class="panel cfg hidden" id="cfg">
+    <h3>Data Sources &mdash; Google Sheet IDs (tab: MASTER)</h3>
+    <div class="cfg-row"><label>July 2026</label><input type="text" id="in-jul" spellcheck="false"></div>
+    <div class="cfg-row"><label>August 2026</label><input type="text" id="in-aug" spellcheck="false"></div>
+    <div class="cfg-row"><label>September 2026</label><input type="text" id="in-sep" spellcheck="false" placeholder="Paste the September sheet URL or ID when it exists"></div>
+    <div class="cfg-row">
+      <button class="gold" id="btn-save">Save &amp; Reload</button>
+      <button id="btn-reset">Reset to defaults</button>
+      <span class="hint">Accepts a sheet URL, a bare sheet ID, or a <b>Publish to web</b> CSV link. Saved in this browser only.<br>
+      If a sheet will not load, publish its MASTER tab as CSV and paste that link here &mdash; that route ignores which Google account you are signed into.</span>
+    </div>
+  </div>
+
+  <div id="override"></div>
+  <div id="troubleshoot"></div>
+  <div id="notice"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="controls">
+    <input type="text" id="q" placeholder="Search name&hellip;">
+    <select id="f-team"><option value="">All teams</option></select>
+    <select id="f-tier">
+      <option value="">All statuses</option>
+      <option value="q">Qualified (any level)</option>
+      <option value="3">Level 3 &mdash; 3 nights</option>
+      <option value="2">Level 2 &mdash; 2 nights</option>
+      <option value="1">Level 1 &mdash; 1 night</option>
+      <option value="0">Not yet qualified</option>
+      <option value="close">Close to next level (&ge;60%)</option>
+      <option value="stale">&#9888; Repeated month figures</option>
+    </select>
+    <select id="sort">
+      <option value="tier">Sort: Level, then progress</option>
+      <option value="pts">Sort: Points</option>
+      <option value="rec">Sort: Recruits</option>
+      <option value="prog">Sort: % to next level</option>
+      <option value="name">Sort: Name</option>
+    </select>
+    <div class="seg" id="seg-view">
+      <button data-view="cards" class="sel">Cards</button>
+      <button data-view="table">Table</button>
+    </div>
+    <span class="hint" id="count"></span>
+  </div>
+
+  <div id="view-cards"><div class="grid" id="grid"></div></div>
+  <div id="view-table" class="hidden"><div class="tablewrap"><table>
+    <thead><tr>
+      <th data-k="name">Name</th><th data-k="team">Team</th><th data-k="tier">Level</th>
+      <th data-k="rec" class="num">Recruits</th><th data-k="pts" class="num">Points</th>
+      <th data-k="prog" class="num">% to next</th>
+      <th data-k="jr" class="num">Jul R/P</th><th data-k="ar" class="num">Aug R/P</th><th data-k="sr" class="num">Sep R/P</th>
+      <th data-k="lic" class="num">Lic</th><th data-k="reg" class="num">Reg</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div></div>
+
+  <div class="legend">
+    <span><i style="background:linear-gradient(90deg,#C99A2E,#F5C542)"></i>Level 3 &mdash; 9 recruits + 45,000 pts &middot; 3 nights free</span>
+    <span><i style="background:rgba(245,197,66,.5)"></i>Level 2 &mdash; 6 recruits + 30,000 pts &middot; 2 nights free</span>
+    <span><i style="background:#1E90FF"></i>Level 1 &mdash; 3 recruits + 15,000 pts &middot; 1 night free</span>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+"use strict";
+
+/* ============================ CONFIG ============================ */
+/* Flipped to true in an exported viewer copy: sources are compiled in and the
+   config UI is stripped, so a recipient has no way to repoint the dashboard.
+   Honest limit: this is a distribution boundary, not a security one. Anyone can
+   read the source of any HTML file they were given — but editing their copy only
+   ever changes their own screen, never yours and never another viewer's. */
+const VIEWER_BUILD = true;
+const ADMIN = !VIEWER_BUILD && location.hash.toLowerCase() === "#admin";
+
+/* Published "File > Share > Publish to web" CSV links for the MASTER tab.
+   These are served with Access-Control-Allow-Origin: *, so they are read with a
+   plain fetch() and work regardless of which Google account a viewer is signed
+   into — or whether they have one. They also expose only the MASTER tab rather
+   than the whole workbook, which a raw sheet id would. */
+const DEFAULT_IDS = {
+  jul: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSSb6Q4MNfBsnlpXJLdLvUYe867OaurvcpOHwysvUqygAVcswCZlmwiNNPKfMHELqixvvJAtxneF3Ea/pub?gid=828448022&single=true&output=csv",
+  aug: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRfNTkZzm7oqN7tHPR0slTe4EvafwQYIXaKxkRn8kNK9nhIfMcTz2_UZF5GIRGF5mdxXycia4YvFubc/pub?gid=828448022&single=true&output=csv",
+  sep: ""   // September — publish its MASTER tab as CSV and paste the link here
+};
+
+/* Published CSV is read with fetch(), which needs a real page origin. A page
+   opened straight off disk sends "Origin: null", and Google's redirect omits the
+   CORS header for null origins, so the browser blocks it. These raw sheet ids
+   are the fallback for that case: gviz JSONP loads through a <script> tag, which
+   is not subject to CORS and therefore still works from a local file. */
+const FALLBACK_IDS = {
+  jul: "10R5_EXRRs5AFcRihP1R9r2DFykngEE0x9YMLMaa5VpU",
+  aug: "1XZIpiiq_7C-UJkQh4Bt2dt5y7CM6OQDdpO36mFDz8n0",
+  sep: ""
+};
+const RUNNING_LOCALLY = location.protocol === "file:";
+const TAB = "MASTER";
+const CONTEST_START = new Date(2026, 6, 1);   // Jul 1 2026
+const CONTEST_END   = new Date(2026, 8, 30);  // Sep 30 2026
+const LEVELS = [
+  { n:3, rec:9, pts:45000, label:"Level 3", nights:"Three nights free" },
+  { n:2, rec:6, pts:30000, label:"Level 2", nights:"Two nights free" },
+  { n:1, rec:3, pts:15000, label:"Level 1", nights:"One night free" }
+];
+const MONTHS = [{k:"jul",lbl:"Jul"},{k:"aug",lbl:"Aug"},{k:"sep",lbl:"Sep"}];
+
+// MASTER layout. Only the "2/10 Tracker" personal blocks are read — eight teams
+// starting at these 0-based columns, i.e. spreadsheet columns H through BB.
+// The team rollup in cols A-F is intentionally ignored.
+// NOTE: row indices from either transport do NOT line up with spreadsheet rows
+// (gviz promotes a row to headers and drops empty rows; published CSV does not),
+// so block detection is anchor-based: each block starts under its own "Name" row.
+const BLOCKS = [7, 13, 19, 25, 31, 37, 43, 49];   // H, N, T, Z, AF, AL, AR, AX
+const BLANK_RUN = 5;                              // stop a block after this many nameless rows
+
+/* ============================ STATE ============================ */
+let IDS = loadIds();
+let RAW = { jul:null, aug:null, sep:null };
+let PEOPLE = [];
+let view = "cards";
+let sortKey = "tier", sortDir = -1;
+
+/* ============================ HELPERS ============================ */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const num = v => { if (v === null || v === undefined || v === "") return 0;
+  const n = typeof v === "number" ? v : parseFloat(String(v).replace(/[^0-9.\-]/g,""));
+  return isFinite(n) ? n : 0; };
+const fmt = (n,d=0) => n.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const clean = s => String(s == null ? "" : s).replace(/\s+/g," ").trim();
+const norm  = s => clean(s).toLowerCase().replace(/[^a-z0-9/]/g,"");
+const esc   = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const isTotal = s => /total/i.test(s);
+const pct = (a,b) => b <= 0 ? 0 : Math.min(100, (a/b)*100);
+
+/* A source is EITHER a plain doc id (read via gviz JSONP) OR a full
+   "Publish to web" CSV URL (read via fetch — those DO send CORS headers). */
+const isPubUrl = s => /\/pub\b/.test(s) || /output=csv/.test(s) || /\/d\/e\//.test(s);
+function extractId(s){
+  s = clean(s);
+  if (isPubUrl(s)) return s;                       // keep published URLs verbatim
+  const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9_\-]+)/);
+  return m ? m[1] : s;
+}
+const IDS_KEY = "loscabos.ids";
+
+/* Fingerprint of the sources this file ships with. A saved override is only
+   honoured while it still matches — so shipping a NEW build with new built-in
+   sources automatically retires any stale override from an older build. Without
+   this, a value saved once would silently shadow the file's sources forever and
+   the dashboard would keep reading a source the file no longer points at. */
+function idsFingerprint(o){
+  const s = JSON.stringify(o); let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return String(h);
+}
+
+function loadIds(){
+  // A viewer copy always uses its compiled-in sources — never a viewer's leftover
+  // localStorage, which would otherwise silently repoint their dashboard.
+  if (VIEWER_BUILD) return Object.assign({}, DEFAULT_IDS);
+  try {
+    const v = JSON.parse(localStorage.getItem(IDS_KEY) || "null");
+    // Old flat-format entries have no .base and are discarded by this check.
+    if (v && typeof v === "object" && v.ids && v.base === idsFingerprint(DEFAULT_IDS))
+      return Object.assign({}, DEFAULT_IDS, v.ids);
+  } catch(e){}
+  return Object.assign({}, DEFAULT_IDS);
+}
+function saveIds(v){
+  IDS = v;
+  try { localStorage.setItem(IDS_KEY, JSON.stringify({ base: idsFingerprint(DEFAULT_IDS), ids: v })); } catch(e){}
+}
+function clearIds(){ try { localStorage.removeItem(IDS_KEY); } catch(e){} IDS = Object.assign({}, DEFAULT_IDS); }
+const overrideActive = () => !VIEWER_BUILD && JSON.stringify(IDS) !== JSON.stringify(DEFAULT_IDS);
+
+/* ---- Transport ----------------------------------------------------------
+   The gviz CSV endpoint sends no CORS headers, so plain fetch() is blocked
+   from a local page. JSONP works, but when you are signed into Google (and
+   especially with several accounts) docs.google.com may answer with a sign-in
+   or account-chooser page instead of data. That page loads fine as a script
+   and simply never calls our callback — which is why the old code could only
+   report a meaningless "timeout".
+
+   So: try several URL shapes, and distinguish "script never loaded" from
+   "script loaded but wasn't our data" so the error actually says something.
+   A "Publish to web" CSV URL bypasses all of it and is read with fetch().  */
+let cbSeq = 0;
+
+/* urlFor(cb) must embed the callback name as gviz's responseHandler. */
+function jsonp(urlFor){
+  return new Promise((resolve, reject) => {
+    const cb = "__gviz_cb_" + (++cbSeq) + "_" + Date.now();
+    const url = urlFor(cb);
+    const s = document.createElement("script");
+    let called = false, done = false;
+    const cleanup = () => { try { delete window[cb]; } catch(e){} s.remove(); };
+    const finish = (fn, arg) => { if (done) return; done = true; clearTimeout(timer); cleanup(); fn(arg); };
+    const timer = setTimeout(() => finish(reject, new Error("no response after 15s")), 15000);
+
+    window[cb] = resp => {
+      called = true;
+      if (!resp || resp.status === "error"){
+        const msg = resp && resp.errors
+          ? resp.errors.map(e => e.detailed_message || e.message).join("; ")
+          : "query error";
+        finish(reject, new Error(msg.replace(/<[^>]*>/g, "")));
+      } else finish(resolve, resp.table);
+    };
+    // Script executed but never called us back => Google served something else
+    // (sign-in page, account chooser, permission wall).
+    s.onload  = () => setTimeout(() => {
+      if (!called) finish(reject, new Error("returned a sign-in / permission page instead of data"));
+    }, 0);
+    s.onerror = () => finish(reject, new Error("request blocked or unreachable"));
+    s.src = url + (url.includes("?") ? "&" : "?") + "_=" + Date.now();
+    document.head.appendChild(s);
+  });
+}
+
+function parseCSV(text){
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){
+      if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; }
+      else f += c;
+    }
+    else if (c === '"') q = true;
+    else if (c === ","){ row.push(f); f = ""; }
+    else if (c === "\n"){ row.push(f); f = ""; rows.push(row); row = []; }
+    else if (c !== "\r") f += c;
+  }
+  if (f.length || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+
+const gvizGrid = table => {
+  if (!table || !table.rows) return [];
+  return table.rows.map(r => ((r && r.c) || []).map(c => (c && c.v !== undefined && c.v !== null) ? c.v : ""));
+};
+
+/* Published-to-web CSV via fetch(). Needs a real page origin — see FALLBACK_IDS. */
+async function fetchPublishedCsv(src){
+  const url = src + (src.includes("output=csv") ? "" : (src.includes("?") ? "&" : "?") + "output=csv");
+  let r;
+  try { r = await fetch(url, { cache: "no-store" }); }
+  catch(e){
+    throw new Error(RUNNING_LOCALLY
+      ? "blocked because this page was opened as a local file (Google refuses CORS for file:// pages)"
+      : "published link could not be reached — check the URL and that publishing is still on");
+  }
+  if (!r.ok) throw new Error("published link returned HTTP " + r.status);
+  const txt = await r.text();
+  if (/^\s*</.test(txt)) throw new Error("published link returned a web page, not CSV");
+  return parseCSV(txt);
+}
+
+/* Raw doc id via gviz JSONP. Loads through a <script> tag, so no CORS applies —
+   this is what keeps a locally-opened file working. Tries the bare path first,
+   then per-account paths, which handles being signed into several accounts. */
+async function fetchGviz(id, tab){
+  const tail = cb => "/gviz/tq?tqx=out:json;responseHandler=" + cb +
+                     "&sheet=" + encodeURIComponent(tab) + "&headers=0";
+  const bases = [
+    "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(id),
+    "https://docs.google.com/spreadsheets/u/0/d/" + encodeURIComponent(id),
+    "https://docs.google.com/spreadsheets/u/1/d/" + encodeURIComponent(id)
+  ];
+  let last;
+  for (const b of bases){
+    try { return gvizGrid(await jsonp(cb => b + tail(cb))); }
+    catch(e){ last = e; }
+  }
+  throw last || new Error("unreachable");
+}
+
+/* Returns a grid (array of rows) or throws with a useful message. */
+async function fetchGrid(src, tab, fallbackId){
+  if (!src) return null;
+  if (!isPubUrl(src)) return await fetchGviz(src, tab);
+  try { return await fetchPublishedCsv(src); }
+  catch(e){
+    if (!fallbackId) throw e;
+    try { return await fetchGviz(fallbackId, tab); }
+    catch(e2){ throw new Error(e.message + " · fallback also failed (" + e2.message + ")"); }
+  }
+}
+
+/* ---- grid access ---- */
+const cell = (g,r,c) => (g[r] && g[r][c] !== undefined) ? g[r][c] : "";
+
+/* ============================ PARSE ============================ */
+/* Returns { personal:Map, team:Map } of normName -> {name, team, rec, pts, lic, reg, ring} */
+/* Locate a marker row within the first `limit` rows of a column. */
+function findRow(grid, col, test, limit){
+  const n = Math.min(grid.length, limit || 15);
+  for (let r = 0; r < n; r++) if (test(clean(cell(grid, r, col)))) return r;
+  return -1;
+}
+
+/* Reads columns H:BB only — the eight "2/10 Tracker" blocks, which hold the
+   PERSONAL recruit and point figures the contest is scored on. Columns A:F (the
+   per-tab / team rollup) are deliberately NOT read: they are team totals, not
+   personal ones, and mixing them in overstates individuals. */
+function parseMaster(grid){
+  const personal = new Map();
+  if (!grid.length) return { personal };
+
+  BLOCKS.forEach(c0 => {
+    const title = clean(cell(grid,0,c0)).replace(/2\s*\/\s*10\s*tracker/ig,"").trim() || "Team";
+    const hdr = findRow(grid, c0, s => /^name$/i.test(s), 15);
+    if (hdr < 0) return;
+    let blanks = 0;
+    for (let r = hdr + 1; r < grid.length; r++){
+      const nm = clean(cell(grid,r,c0));
+      if (!nm){ if (++blanks >= BLANK_RUN) break; continue; }
+      blanks = 0;
+      if (isTotal(nm)) continue;
+      personal.set(norm(nm), {
+        name: nm, team: title,
+        rec: num(cell(grid,r,c0+1)),
+        pts: num(cell(grid,r,c0+2)),
+        lic: num(cell(grid,r,c0+3)),
+        reg: num(cell(grid,r,c0+4))
+      });
+    }
+  });
+  return { personal };
+}
+
+/* Merge the three months into one roster. */
+function buildPeople(){
+  const byKey = new Map();
+  const touch = (key, name, teamName) => {
+    if (!byKey.has(key)) byKey.set(key, {
+      key, name, team: teamName || "",
+      m: { jul:blank(), aug:blank(), sep:blank() }
+    });
+    const p = byKey.get(key);
+    if (teamName && !p.team) p.team = teamName;
+    if (name.length > p.name.length) p.name = name;   // prefer the fuller spelling
+    return p;
+  };
+  const blank = () => ({ pRec:0, pPts:0, pLic:0, pReg:0, hasP:false });
+
+  MONTHS.forEach(({k}) => {
+    const raw = RAW[k];
+    if (!raw) return;
+    raw.personal.forEach((v,key) => {
+      const p = touch(key, v.name, v.team);
+      const m = p.m[k];
+      m.pRec = v.rec; m.pPts = v.pts; m.pLic = v.lic; m.pReg = v.reg; m.hasP = true;
+    });
+  });
+
+  const out = [];
+  byKey.forEach(p => {
+    const sum = (f) => MONTHS.reduce((a,{k}) => a + f(p.m[k]), 0);
+    p.totals = { rec:sum(m=>m.pRec), pts:sum(m=>m.pPts), reg:sum(m=>m.pReg), lic:sum(m=>m.pLic) };
+    // Flag a month whose 2/10 figures are byte-identical to the previous month and non-zero:
+    // almost always a template row carried over and not yet updated, which double-counts.
+    p.stale = [];
+    for (let i = 1; i < MONTHS.length; i++){
+      const a = p.m[MONTHS[i-1].k], b = p.m[MONTHS[i].k];
+      if (a.hasP && b.hasP && (a.pRec || a.pPts) && a.pRec === b.pRec && a.pPts === b.pPts)
+        p.stale.push(MONTHS[i].lbl);
+    }
+    if (!p.team) p.team = "—";
+    out.push(p);
+  });
+  return out;
+}
+
+const basisFor = p => p.totals;
+function tierOf(rec,pts){
+  for (const L of LEVELS) if (rec >= L.rec && pts >= L.pts) return L.n;
+  return 0;
+}
+function nextLevel(t){ return t >= 3 ? null : LEVELS.find(L => L.n === t+1); }
+/* % toward the next level = worst of the two requirements (both must be met). */
+function progressToNext(rec,pts){
+  const t = tierOf(rec,pts), nx = nextLevel(t);
+  if (!nx) return 100;
+  return Math.min(pct(rec,nx.rec), pct(pts,nx.pts));
+}
+
+/* ============================ RENDER ============================ */
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+
+function renderCountdown(){
+  const now = new Date();
+  const left = Math.max(0, daysBetween(now, CONTEST_END));
+  const total = daysBetween(CONTEST_START, CONTEST_END);
+  const gone = Math.max(0, Math.min(total, daysBetween(CONTEST_START, now)));
+  $("#cd-days").textContent = left;
+  $("#cd-sub").textContent = gone + " of " + total + " days elapsed · " + Math.round(gone/total*100) + "%";
+}
+
+function renderKpis(list){
+  const t = { 3:0, 2:0, 1:0, 0:0 };
+  let rec = 0, pts = 0;
+  list.forEach(p => { const b = basisFor(p); t[tierOf(b.rec,b.pts)]++; rec += b.rec; pts += b.pts; });
+  const qual = t[3]+t[2]+t[1];
+  const nights = t[3]*3 + t[2]*2 + t[1]*1;
+  const cards = [
+    { v: list.length, l:"People Tracked", n:"MASTER cols H–BB", c:"" },
+    { v: qual, l:"Qualified", n: list.length ? Math.round(qual/list.length*100)+"% of roster" : "—", c:"g" },
+    { v: t[3], l:"Level 3", n:"9 rec + 45k pts", c:"k3" },
+    { v: t[2], l:"Level 2", n:"6 rec + 30k pts", c:"g" },
+    { v: t[1], l:"Level 1", n:"3 rec + 15k pts", c:"" },
+    { v: t[0], l:"Not Yet Qualified", n:"below Level 1", c:"" },
+    { v: fmt(rec), l:"Total Recruits", n:"Jul + Aug + Sep", c:"" },
+    { v: fmt(pts), l:"Total Points", n:"Jul + Aug + Sep", c:"g" },
+    { v: nights, l:"Nights Earned", n:"paid by SMD", c:"k3" }
+  ];
+  $("#kpis").innerHTML = cards.map(k =>
+    '<div class="kpi '+k.c+'"><div class="v">'+k.v+'</div><div class="l">'+k.l+'</div><div class="n">'+k.n+'</div></div>'
+  ).join("");
+}
+
+function paceOf(p){
+  const b = basisFor(p);
+  const now = new Date();
+  const total = daysBetween(CONTEST_START, CONTEST_END);
+  const gone = Math.max(1, Math.min(total, daysBetween(CONTEST_START, now)));
+  const f = total / gone;
+  const pr = b.rec * f, pp = b.pts * f;
+  const projT = tierOf(pr, pp), curT = tierOf(b.rec, b.pts);
+  return { projT, curT, pr, pp };
+}
+
+function cardHtml(p){
+  const b = basisFor(p);
+  const t = tierOf(b.rec, b.pts);
+  const nx = nextLevel(t);
+  const badge = t ? { 3:["b3","Level 3"], 2:["b2","Level 2"], 1:["b1","Level 1"] }[t] : ["b0","Not qualified"];
+  const nightsTxt = t ? LEVELS.find(L=>L.n===t).nights : "No nights earned yet";
+
+  const recGoal = nx ? nx.rec : 9, ptsGoal = nx ? nx.pts : 45000;
+  const recPct = pct(b.rec, recGoal), ptsPct = pct(b.pts, ptsGoal);
+
+  const ticks = max => LEVELS.slice().reverse()
+    .filter(L => (max===9 ? L.rec : L.pts) < max)
+    .map(L => '<u style="left:'+((max===9?L.rec:L.pts)/max*100)+'%"></u>').join("");
+
+  let need;
+  if (!nx) need = '<div class="need done">&#10003; <b>Maxed out</b> &mdash; Level 3 secured, three nights free.</div>';
+  else {
+    const dR = Math.max(0, nx.rec - b.rec), dP = Math.max(0, nx.pts - b.pts);
+    need = '<div class="need">To reach <b>'+nx.label+'</b>: '
+         + (dR ? '<b>'+fmt(dR)+'</b> more recruit'+(dR===1?"":"s") : 'recruits &#10003;')
+         + ' &middot; '
+         + (dP ? '<b>'+fmt(dP)+'</b> more points' : 'points &#10003;')
+         + '</div>';
+  }
+
+  const months = MONTHS.map(({k,lbl}) => {
+    const m = p.m[k];
+    return '<div class="mchip'+(m.hasP?"":" empty")+'"><div class="mm">'+lbl+'</div>'
+         + '<div class="mv"><span>'+(m.hasP?fmt(m.pRec):"–")+'</span> / <em>'+(m.hasP?fmt(m.pPts):"–")+'</em></div></div>';
+  }).join("");
+
+  const stale = p.stale.length
+    ? '<div class="stale">&#9888; ' + p.stale.join(" &amp; ") + ' 2/10 figures are identical to the month before &mdash; likely not updated yet, so this total may be double-counted.</div>'
+    : "";
+
+  const pc = paceOf(p);
+  let pace = "";
+  if (pc.projT > pc.curT)      pace = '<div class="pace up">On pace for Level '+pc.projT+' by Sep 30 at this run rate</div>';
+  else if (pc.curT === 3)      pace = '<div class="pace up">Level 3 locked in</div>';
+  else if (pc.projT === pc.curT && nx) pace = '<div class="pace mid">Current pace lands at Level '+(pc.curT||0)+' &mdash; needs a lift for '+nx.label+'</div>';
+  else if (nx)                 pace = '<div class="pace dn">Behind pace for '+nx.label+'</div>';
+
+  return ''
+  + '<div class="card t'+t+'">'
+  +   '<div class="card-top">'
+  +     '<div><div class="nm">'+esc(p.name)+'</div><div class="tm">'+esc(p.team)+'</div></div>'
+  +     '<span class="badge '+badge[0]+'">'+badge[1]+'</span>'
+  +   '</div>'
+  +   '<div class="nights'+(t?"":" none")+'">'+nightsTxt+'</div>'
+
+  +   '<div class="metric"><div class="metric-h"><span>Recruits</span>'
+  +     '<span><b>'+fmt(b.rec)+'</b> <span class="goal">/ '+recGoal+'</span></span></div>'
+  +     '<div class="bar"><i class="blue" style="width:'+recPct+'%"></i><div class="ticks">'+ticks(9)+'</div></div></div>'
+
+  +   '<div class="metric"><div class="metric-h"><span>Points</span>'
+  +     '<span><b>'+fmt(b.pts)+'</b> <span class="goal">/ '+fmt(ptsGoal)+'</span></span></div>'
+  +     '<div class="bar"><i class="gold" style="width:'+ptsPct+'%"></i><div class="ticks">'+ticks(45000)+'</div></div></div>'
+
+  +   need
+  +   '<div class="months">'+months+'</div>'
+  +   '<div class="extra"><span>Registrations <b>'+fmt(b.reg)+'</b></span>'
+  +     '<span>Licenses logged <b>'+fmt(b.lic)+'</b></span></div>'
+  +   stale
+  +   pace
+  + '</div>';
+}
+
+function rowHtml(p){
+  const b = basisFor(p);
+  const t = tierOf(b.rec,b.pts);
+  const lvl = t ? '<span class="badge b'+t+'">L'+t+'</span>' : '<span class="badge b0">&mdash;</span>';
+  const pr = progressToNext(b.rec,b.pts);
+  const cellM = k => {
+    const m = p.m[k];
+    if (!m.hasP) return '<td class="num" style="opacity:.35">&ndash;</td>';
+    return '<td class="num">'+fmt(m.pRec)+' / '+fmt(m.pPts)+'</td>';
+  };
+  return '<tr>'
+    + '<td><b>'+esc(p.name)+'</b></td><td style="color:var(--txt-dim)">'+esc(p.team)+'</td><td>'+lvl+'</td>'
+    + '<td class="num">'+fmt(b.rec)+'</td><td class="num">'+fmt(b.pts)+'</td>'
+    + '<td class="num">'+Math.round(pr)+'%<span class="mini"><i style="width:'+pr+'%;background:'+(t?"linear-gradient(90deg,#C99A2E,#F5C542)":"#1E90FF")+'"></i></span></td>'
+    + cellM("jul") + cellM("aug") + cellM("sep")
+    + '<td class="num">'+fmt(b.lic)+'</td><td class="num">'+fmt(b.reg)+'</td>'
+    + '</tr>';
+}
+
+function filtered(){
+  const q = norm($("#q").value);
+  const ft = $("#f-team").value, fr = $("#f-tier").value;
+  let list = PEOPLE.filter(p => {
+    if (q && !norm(p.name).includes(q)) return false;
+    if (ft && p.team !== ft) return false;
+    if (fr === "stale") return p.stale.length > 0;
+    if (fr){
+      const b = basisFor(p), t = tierOf(b.rec,b.pts);
+      if (fr === "q" && t === 0) return false;
+      if (fr === "close"){ if (t === 3 || progressToNext(b.rec,b.pts) < 60) return false; }
+      else if (fr !== "q" && String(t) !== fr) return false;
+    }
+    return true;
+  });
+  const key = p => {
+    const b = basisFor(p);
+    switch (sortKey){
+      case "pts":  return b.pts;
+      case "rec":  return b.rec;
+      case "prog": return progressToNext(b.rec,b.pts);
+      case "name": return p.name.toLowerCase();
+      case "team": return p.team.toLowerCase();
+      case "lic":  return b.lic;
+      case "reg":  return b.reg;
+      default:     return tierOf(b.rec,b.pts) * 1e9 + b.pts;   // level, then points
+    }
+  };
+  list.sort((a,c) => {
+    const ka = key(a), kc = key(c);
+    if (typeof ka === "string") return sortDir * ka.localeCompare(kc);
+    return sortDir * (ka - kc);
+  });
+  return list;
+}
+
+/* A saved override silently shadowing the file's own sources is exactly the kind
+   of thing that should never be invisible — surface it with a way back. */
+function renderOverrideBanner(){
+  const el = $("#override");
+  if (!el) return;
+  if (!overrideActive()){ el.innerHTML = ""; return; }
+  const shown = k => IDS[k] ? esc(IDS[k].slice(0, 72)) + (IDS[k].length > 72 ? "…" : "") : "(none)";
+  el.innerHTML = '<div class="notice"><span>&#9888;</span><div>'
+    + '<b>This dashboard is reading sources you saved in this browser, not the ones built into the file.</b><br>'
+    + 'July: <code>' + shown("jul") + '</code><br>August: <code>' + shown("aug") + '</code><br>September: <code>' + shown("sep") + '</code><br>'
+    + 'If data is not loading, this is the most likely reason.'
+    + '</div><button id="btn-usebuiltin" class="gold">Use the file&rsquo;s sources</button></div>';
+  on("#btn-usebuiltin", () => { clearIds(); loadAll(); });
+}
+
+function renderNotice(){
+  const flagged = PEOPLE.filter(p => p.stale.length);
+  const el = $("#notice");
+  if (!flagged.length){ el.innerHTML = ""; return; }
+  el.innerHTML = '<div class="notice"><span>&#9888;</span><div>'
+    + '<b>' + flagged.length + ' people have a month of 2/10 figures identical to the month before</b> &mdash; '
+    + flagged.map(p => esc(p.name)).join(", ") + '. '
+    + 'These rows look like template values carried over rather than fresh entries, so their cumulative totals are probably double-counted. '
+    + 'Worth checking in the sheet before treating those qualifications as real.'
+    + '</div><button id="btn-showstale">Show only these</button></div>';
+  $("#btn-showstale").onclick = () => { $("#f-tier").value = "stale"; render(); };
+}
+
+function render(){
+  renderCountdown();
+  renderOverrideBanner();
+  renderNotice();
+  renderKpis(PEOPLE);
+  const list = filtered();
+  $("#count").textContent = list.length + " of " + PEOPLE.length + " shown";
+  if (!PEOPLE.length){
+    $("#grid").innerHTML = '<div class="empty-state">No rows parsed from the MASTER tab.<br>Check the sheet IDs under &#9881; Sheets, and that each is link-shared.</div>';
+    $("#tbody").innerHTML = "";
+    return;
+  }
+  $("#grid").innerHTML = list.map(cardHtml).join("");
+  $("#tbody").innerHTML = list.map(rowHtml).join("");
+}
+
+function fillTeams(){
+  const teams = Array.from(new Set(PEOPLE.map(p => p.team))).sort();
+  const sel = $("#f-team"), cur = sel.value;
+  sel.innerHTML = '<option value="">All teams</option>' +
+    teams.map(t => '<option value="'+esc(t)+'">'+esc(t)+'</option>').join("");
+  sel.value = cur;
+}
+
+/* ============================ LOAD ============================ */
+async function loadAll(){
+  $("#dot").className = "dot load";
+  $("#status").textContent = "Fetching live data…";
+  const results = await Promise.all(MONTHS.map(async ({k}) => {
+    const id = IDS[k];
+    const el = $("#src-" + k);
+    if (!id){ el.className = "src off"; el.title = "No sheet ID set"; return { k, ok:null }; }
+    try {
+      const grid = await fetchGrid(id, TAB, FALLBACK_IDS[k]);
+      RAW[k] = parseMaster(grid || []);
+      if (!RAW[k].personal.size)
+        throw new Error("loaded, but no rows matched the MASTER H:BB layout");
+      el.className = "src on";
+      el.title = "Loaded · " + RAW[k].personal.size + " people from cols H:BB";
+      return { k, ok:true };
+    } catch(e){
+      RAW[k] = null;
+      el.className = "src fail";
+      el.title = "Failed: " + e.message;
+      return { k, ok:false, err:e.message };
+    }
+  }));
+
+  PEOPLE = buildPeople();
+  fillTeams();
+  render();
+
+  const ok = results.filter(r => r.ok).map(r => r.k.toUpperCase());
+  const bad = results.filter(r => r.ok === false);
+  const none = results.filter(r => r.ok === null).map(r => r.k.toUpperCase());
+  $("#dot").className = "dot" + (bad.length ? " err" : "");
+  let msg = ok.length ? "Live · " + ok.join(" + ") + " loaded" : "No data loaded";
+  if (none.length) msg += " · " + none.join("/") + " not linked yet";
+  if (bad.length)  msg += " · " + bad.map(b => b.k.toUpperCase()+" failed ("+b.err+")").join(", ");
+  $("#status").textContent = msg;
+  $("#updated").textContent = "Updated " + new Date().toLocaleString();
+
+  // When a direct read fails, say exactly why and give the fix that always works.
+  const ts = $("#troubleshoot");
+  if (!bad.length) ts.innerHTML = "";
+  else {
+    const names = { jul:"July", aug:"August", sep:"September" };
+    const why = '<b>Could not read ' + bad.map(b => names[b.k]).join(" and ") + ' from Google.</b><br>'
+              + bad.map(b => '&bull; ' + names[b.k] + ': ' + esc(b.err)).join("<br>");
+    if (!ADMIN){
+      // A recipient cannot repoint the data, so don't hand them instructions they can't act on.
+      ts.innerHTML = '<div class="notice"><span>&#9888;</span><div>' + why
+        + '<br><br>Nothing is wrong on your end and there is nothing to fix here &mdash; '
+        + 'the source sheet is temporarily unreachable. Try <b>Refresh</b> in a few minutes, '
+        + 'and let whoever sent you this link know if it keeps failing.'
+        + '</div></div>';
+    } else {
+      ts.innerHTML = '<div class="notice"><span>&#9888;</span><div>' + why
+        + (RUNNING_LOCALLY
+            ? '<br><br><b>This page is open as a local file.</b> Google will not serve the published CSV to a '
+            + 'page opened off disk &mdash; such a page has no real web address, and the CSV is only handed to pages that have one. '
+            + 'The dashboard falls back to reading the sheets directly, but that route can be refused too when you are '
+            + 'signed into several Google accounts.<br>'
+            + '<b>The reliable fix is to serve the file over http instead of opening it.</b> In Terminal:<br>'
+            + '<code>cd ' + esc(location.pathname.replace(/\/[^\/]*$/, "")) + ' &amp;&amp; python3 -m http.server 8000</code><br>'
+            + 'then open <code>http://localhost:8000/' + esc(location.pathname.split("/").pop()) + '</code>. '
+            + 'Hosting it anywhere real (Netlify Drop, Cloudflare Pages) fixes it permanently and is what you need for sharing a link anyway.'
+            : '')
+        // Only worth suggesting publishing for sources that are not already published links.
+        + (bad.some(b => !isPubUrl(IDS[b.k] || ""))
+            ? '<br><br>If you are signed into more than one Google account, docs.google.com answers with an '
+            + 'account-chooser page instead of the data. Publishing the tab avoids that entirely:<br>'
+            + '<b>1.</b> Open the sheet &rarr; <b>File &rarr; Share &rarr; Publish to web</b><br>'
+            + '<b>2.</b> First dropdown: the <b>MASTER</b> tab (not &ldquo;Entire document&rdquo;). '
+            + 'Second: <b>Comma-separated values (.csv)</b><br>'
+            + '<b>3.</b> <b>Publish</b>, copy the link, paste it into <b>&#9881; Sheets</b> here, and Save'
+            : '')
+        + '</div><button id="btn-openscfg">&#9881; Sheets</button></div>';
+      on("#btn-openscfg", () => $("#btn-cfg").click());
+    }
+  }
+
+  $("#foot").innerHTML =
+    "Source: columns <b>H&ndash;BB</b> of the <code>MASTER</code> tab of each month&rsquo;s DWB TRACKER &mdash; the eight &ldquo;2/10 Tracker&rdquo; blocks, which hold personal recruit and point figures. "
+  + "The team rollup in columns A&ndash;F is deliberately not read: those are team totals, not personal ones. "
+  + "Recruits and points are summed across July, August and September; a level needs <b>both</b> its recruit and point targets, so &ldquo;% to next&rdquo; shows whichever is further behind. "
+  + "All names are treated as License Holders, so every card runs the Level 1/2/3 track. "
+  + (ADMIN
+      ? "You are in owner mode (<code>#admin</code>). <b>&#9881; Sheets</b> sets the data sources for this browser only &mdash; to change what other people see, set them here and then use <b>&#8681; Viewer copy</b> to export the file you hand out."
+      : "Figures come straight from the source sheets; this page only reads them.");
+}
+
+/* ============================ EVENTS ============================ */
+/* Owner-only controls are removed from the DOM outright unless #admin is on the
+   URL, so a viewer has nothing to click and nothing to toggle back on. */
+if (!ADMIN) ["#btn-cfg","#btn-viewer","#cfg"].forEach(s => { const e = $(s); if (e) e.remove(); });
+window.addEventListener("hashchange", () => location.reload());
+
+const on = (sel, fn) => { const e = $(sel); if (e) e.onclick = fn; };
+
+on("#btn-refresh", loadAll);
+on("#btn-cfg", () => {
+  const c = $("#cfg"); c.classList.toggle("hidden");
+  $("#in-jul").value = IDS.jul; $("#in-aug").value = IDS.aug; $("#in-sep").value = IDS.sep;
+});
+on("#btn-save", () => {
+  saveIds({ jul:extractId($("#in-jul").value), aug:extractId($("#in-aug").value), sep:extractId($("#in-sep").value) });
+  $("#cfg").classList.add("hidden"); loadAll();
+});
+on("#btn-reset", () => {
+  clearIds();
+  $("#in-jul").value = IDS.jul; $("#in-aug").value = IDS.aug; $("#in-sep").value = IDS.sep;
+  loadAll();
+});
+
+/* Serialise a distributable copy: current sources compiled in, config UI gone. */
+function buildViewerCopy(){
+  const root = document.documentElement.cloneNode(true);
+  ["#btn-cfg","#btn-viewer","#cfg"].forEach(s => { const e = root.querySelector(s); if (e) e.remove(); });
+  ["#grid","#tbody","#kpis","#notice","#troubleshoot"].forEach(s => { const e = root.querySelector(s); if (e) e.innerHTML = ""; });
+  ["#count","#updated"].forEach(s => { const e = root.querySelector(s); if (e) e.textContent = ""; });
+  const st = root.querySelector("#status"); if (st) st.textContent = "Loading live data…";
+  const dot = root.querySelector("#dot"); if (dot) dot.className = "dot load";
+  const ft = root.querySelector("#f-team"); if (ft) ft.innerHTML = '<option value="">All teams</option>';
+  root.querySelectorAll(".src").forEach(e => { e.className = "src off"; e.removeAttribute("title"); });
+
+  const scripts = root.querySelectorAll("script");
+  const tag = scripts[scripts.length - 1];
+  let code = tag.textContent;
+  // Built by concatenation so this needle never appears verbatim in the script it
+  // searches — otherwise the export would rewrite its own replace() call instead.
+  const needle = "const VIEWER_BUILD = " + "false;";
+  if (!code.includes(needle)) throw new Error("build flag not found");
+  code = code.replace(needle, "const VIEWER_BUILD = " + "true;");
+  const idsRe = /const DEFAULT_IDS = \{[\s\S]*?\n\};/;
+  if (!idsRe.test(code)) throw new Error("data sources block not found");
+  code = code.replace(idsRe, "const DEFAULT_IDS = " + JSON.stringify(IDS, null, 2) + ";");
+  tag.textContent = code;
+  return "<!DOCTYPE html>\n<html lang=\"en\">\n" + root.innerHTML + "\n</html>\n";
+}
+
+on("#btn-viewer", () => {
+  let html;
+  try { html = buildViewerCopy(); }
+  catch(e){ alert("Could not build the viewer copy: " + e.message + "\nNothing was downloaded."); return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type:"text/html"}));
+  a.download = "los-cabos-dashboard-VIEWER.html";
+  a.click();
+});
+$("#btn-csv").onclick = () => {
+  const head = ["Name","Team","Level","Recruits","Points","% to next","Jul Rec","Jul Pts","Aug Rec","Aug Pts","Sep Rec","Sep Pts","Licenses","Registrations","Repeated month"];
+  const rows = filtered().map(p => {
+    const b = basisFor(p), t = tierOf(b.rec,b.pts);
+    const mv = (k,f) => p.m[k].hasP ? p.m[k]["p"+f] : "";
+    return [p.name, p.team, t||0, b.rec, Math.round(b.pts), Math.round(progressToNext(b.rec,b.pts)),
+            mv("jul","Rec"), mv("jul","Pts"), mv("aug","Rec"), mv("aug","Pts"), mv("sep","Rec"), mv("sep","Pts"),
+            b.lic, b.reg, p.stale.join(" ")];
+  });
+  const csv = [head].concat(rows).map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = "los-cabos-qualification-" + new Date().toISOString().slice(0,10) + ".csv";
+  a.click();
+};
+$$("#seg-view button").forEach(b => b.onclick = () => {
+  $$("#seg-view button").forEach(x => x.classList.remove("sel"));
+  b.classList.add("sel"); view = b.dataset.view;
+  $("#view-cards").classList.toggle("hidden", view !== "cards");
+  $("#view-table").classList.toggle("hidden", view !== "table");
+});
+["#q","#f-team","#f-tier"].forEach(s => { $(s).oninput = render; $(s).onchange = render; });
+$("#sort").onchange = e => { sortKey = e.target.value; sortDir = (sortKey === "name") ? 1 : -1; render(); };
+$$("th[data-k]").forEach(th => th.onclick = () => {
+  const k = th.dataset.k;
+  const map = { jr:"jul", ar:"aug", sr:"sep" };
+  const key = map[k] || k;
+  if (sortKey === key) sortDir *= -1; else { sortKey = key; sortDir = (key === "name" || key === "team") ? 1 : -1; }
+  render();
+});
+
+/* auto-refresh every 5 minutes so an open tab stays live */
+setInterval(loadAll, 5 * 60 * 1000);
+setInterval(renderCountdown, 60 * 1000);
+
+loadAll();
+</script>
+</body>
 </html>
