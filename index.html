@@ -334,8 +334,13 @@ const ADMIN = !VIEWER_BUILD && location.hash.toLowerCase() === "#admin";
    than the whole workbook, which a raw sheet id would. */
 const DEFAULT_IDS = {
   jul: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSSb6Q4MNfBsnlpXJLdLvUYe867OaurvcpOHwysvUqygAVcswCZlmwiNNPKfMHELqixvvJAtxneF3Ea/pub?gid=828448022&single=true&output=csv",
-  aug: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRfNTkZzm7oqN7tHPR0slTe4EvafwQYIXaKxkRn8kNK9nhIfMcTz2_UZF5GIRGF5mdxXycia4YvFubc/pub?gid=828448022&single=true&output=csv",
-  sep: ""   // September — publish its MASTER tab as CSV and paste the link here
+  // CAREFUL: one Drive file is REUSED as the "(LIVE)" tracker and renamed each
+  // month, while the finished month is duplicated into a new "(ARCHIVE)" file.
+  // A published link follows the FILE, not the name — so the link below that was
+  // August in early Aug became September on Sept 1 without anything appearing to
+  // change. Each month's slot must point at that month's ARCHIVE once it exists.
+  aug: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT1t336G3dA4hSs_0ngoeQ_Sjry4Fo__i-0TLv8qgsd2wMM7ZgQKKCcM2ElZziz8ftN6Lb46rs4M-IF/pub?gid=828448022&single=true&output=csv",  // August 2026 (ARCHIVE)
+  sep: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRfNTkZzm7oqN7tHPR0slTe4EvafwQYIXaKxkRn8kNK9nhIfMcTz2_UZF5GIRGF5mdxXycia4YvFubc/pub?gid=828448022&single=true&output=csv"   // September 2026 (LIVE) — becomes October on Oct 1, repoint to the Sept archive then
 };
 
 /* Published CSV is read with fetch(), which needs a real page origin. A page
@@ -344,9 +349,9 @@ const DEFAULT_IDS = {
    are the fallback for that case: gviz JSONP loads through a <script> tag, which
    is not subject to CORS and therefore still works from a local file. */
 const FALLBACK_IDS = {
-  jul: "10R5_EXRRs5AFcRihP1R9r2DFykngEE0x9YMLMaa5VpU",
-  aug: "1XZIpiiq_7C-UJkQh4Bt2dt5y7CM6OQDdpO36mFDz8n0",
-  sep: ""
+  jul: "10R5_EXRRs5AFcRihP1R9r2DFykngEE0x9YMLMaa5VpU",  // July 2026
+  aug: "13OJvxtRMWx-0AOPc6ejrB_5h6ecG7o756IzUdxhkB-E",  // August 2026 (ARCHIVE)
+  sep: "1XZIpiiq_7C-UJkQh4Bt2dt5y7CM6OQDdpO36mFDz8n0"   // September 2026 (LIVE)
 };
 const RUNNING_LOCALLY = location.protocol === "file:";
 const TAB = "MASTER";
