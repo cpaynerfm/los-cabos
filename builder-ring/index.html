@@ -91,12 +91,10 @@ tr:last-child td{border-bottom:0}
       <div class="status"><span class="dot" id="dot"></span><span id="stat">Loading December…</span></div>
       <div class="ctl">
         <label><input type="checkbox" id="months" checked> Month detail</label>
-        <label><input type="checkbox" id="skip"> Skip repeated months</label>
         <button id="refresh" type="button">↻ Refresh</button>
         <button id="copy" type="button">Copy table</button>
       </div>
     </div>
-    <div class="warn" id="warn"></div>
     <div class="board scroll">
       <table class="stack" id="tbl">
         <thead><tr>
@@ -120,7 +118,7 @@ tr:last-child td{border-bottom:0}
 <footer class="band notes">
   <div class="wrap">
     <p>Source: the October and November DWB TRACKER archives (BUILDER tab, locked in) and the live December tracker (MASTER tab, columns A to F), which this page re-reads every 2 minutes. Recruits, points, licenses and REG are added across the three months. Convention = the REG column. Chris Payne = the "Driven" row.</p>
-    <p>"Skip repeated months" leaves out any month whose numbers match the month before it exactly, in case a sheet was copied forward and not updated yet. This page only reads the sheets; it never changes them.</p>
+    <p>This page only reads the sheets; it never changes them.</p>
   </div>
 </footer>
 
@@ -159,7 +157,7 @@ function vals(p){
 const same=(a,b)=>a&&b&&a.every((v,i)=>v===b[i])&&a.some(v=>v!==0);
 
 function rowsCalc(){
-  const skip=$("skip").checked;
+  const skip=false;
   return PEOPLE.map(([name,key])=>{
     const per={},rep={};
     MON.forEach((m,i)=>{per[m]=data[m][key]||null;rep[m]=i>0&&same(per[m],per[MON[i-1]])});
@@ -174,7 +172,7 @@ function rowsCalc(){
 function cell(r,k,label){
   const have=r[k],g=GOAL[k],need=Math.max(0,g-have),pct=Math.min(100,have/g*100),ok=need===0;
   const idx={rec:0,pts:1,lic:2,reg:3}[k];
-  const mline=MON.map(m=>{const v=r.per[m];const s=v?fmt(v[idx]):"–";return ML[m]+" "+s+(r.rep[m]?"*":"")}).join(" · ");
+  const mline=MON.map(m=>{const v=r.per[m];const s=v?fmt(v[idx]):"–";return ML[m]+" "+s}).join(" · ");
   return `<td><span class="have">${esc(fmt(have))}</span>
     <div class="trk"><i class="${ok?"ok":""}" style="width:${pct.toFixed(1)}%"></i></div>
     <span class="need ${ok?"ok":""}">${ok?"✓ hit":"need "+esc(fmt(need))}</span>
@@ -188,7 +186,7 @@ function render(){
     return sortDir*(a[sortK]-b[sortK])||sortDir*(a.pts-b.pts)||a.name.localeCompare(b.name);
   });
   $("body").innerHTML=rows.map(r=>`<tr>
-    <td><span class="who">${esc(r.name)}${MON.some(m=>r.rep[m])?' <span class="flag" title="A month matches the month before">*</span>':""}</span></td>
+    <td><span class="who">${esc(r.name)}</span></td>
     ${cell(r,"rec")}${cell(r,"pts")}${cell(r,"lic")}${cell(r,"reg")}
     <td><span class="hit">${r.hit} / 4</span></td></tr>`).join("");
   document.querySelectorAll("th").forEach(th=>th.setAttribute("aria-sort",th.dataset.k===sortK?(sortDir<0?"descending":"ascending"):"none"));
@@ -199,12 +197,6 @@ function render(){
   const d=new Date(),end=new Date(2026,11,31);
   const left=d>end?0:Math.floor((end-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)+1;
   $("kDays").textContent=d.getFullYear()<2026||d.getMonth()<11&&d.getFullYear()===2026?"–":left;
-  const flagged=rows.filter(r=>MON.some(m=>r.rep[m]));
-  const w=$("warn");
-  if(flagged.length){
-    w.style.display="block";
-    w.textContent="* "+flagged.length+" of "+rows.length+" people have a month that matches the month before it exactly: "+flagged.map(r=>r.name+" ("+MON.filter(m=>r.rep[m]).map(m=>ML[m]).join(", ")+")").join(", ")+". The December sheet may still hold November's numbers. Check the sheet, or tick \"Skip repeated months\".";
-  }else w.style.display="none";
 }
 
 function setStat(cls,txt){$("dot").className="dot "+cls;$("stat").textContent=txt}
@@ -222,7 +214,6 @@ document.querySelector("thead").addEventListener("click",e=>{
   render();
 });
 $("months").addEventListener("change",render);
-$("skip").addEventListener("change",render);
 $("copy").addEventListener("click",async()=>{
   const rows=rowsCalc();
   const lines=[["Person","Recruits","Need","Points","Need","Licenses","Need","Convention","Need","Goals hit"].join("\t")]
